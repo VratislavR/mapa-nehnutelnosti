@@ -152,6 +152,7 @@ const PORTALS = [
   ['nehnutelnosti.sk', 'https://www.nehnutelnosti.sk/'],
   ['topreality.sk', 'https://www.topreality.sk/mapa-nehnutelnosti.html'],
   ['overnehnutelnost.sk', 'https://www.overnehnutelnost.sk/mapa-nehnutelnosti-bratislava.html'],
+  ['reality.bazos.sk', 'https://reality.bazos.sk/'],
   ['babyty.sk', 'https://www.babyty.sk/'],
   ['nomerio.com', 'https://nomerio.com/sk'],
   ['realstats.sk', 'https://realstats.sk/mapa'],

@@ -35,17 +35,22 @@ function matches(l, f) {
     && (!q || `${l.city} ${l.street}`.toLowerCase().includes(q));
 }
 
+const addr = l => esc([l.street, l.city].filter(Boolean).join(', '));
+
 function popup(l) {
-  return `<b>${esc(l.title)}</b><br>${esc(l.street)}, ${esc(l.city)}<br>
+  return `${l.image ? `<img class="photo" src="${esc(l.image)}" alt="" loading="lazy">` : ''}
+    <b>${esc(l.title)}</b><br>${addr(l)}<br>
     ${l.area} m²${l.rooms ? ` · ${l.rooms} izb.` : ''}<br>
-    <b>${fmt(l.price)}</b>${l.deal === 'prenajom' ? ' / mes.' : ` · ${fmt(Math.round(l.price / l.area))}/m²`}`;
+    <b>${fmt(l.price)}</b>${l.deal === 'prenajom' ? ' / mes.' : ` · ${fmt(Math.round(l.price / l.area))}/m²`}
+    ${l.agency ? `<br><small>${esc(l.agency)}</small>` : ''}
+    ${l.url ? `<br><a href="${esc(l.url)}" target="_blank" rel="noopener">Zobraziť inzerát ↗</a>` : ''}`;
 }
 
 function applyFilters() {
   const f = Object.fromEntries(new FormData(form));
   filtered = all.filter(l => matches(l, f));
   cluster.clearLayers();
-  cluster.addLayers(filtered.map(l => markers.get(l.id)));
+  cluster.addLayers(filtered.map(l => markers.get(String(l.id))));
   renderStats();
   renderList();
 }
@@ -58,10 +63,10 @@ function renderList() {
   const avg = visible.length ? Math.round(visible.reduce((s, l) => s + l.price / l.area, 0) / visible.length) : 0;
   statsEl.textContent = `${visible.length} z ${filtered.length} ponúk vo výreze` + (avg ? ` · priemer ${fmt(avg)}/m²` : '');
   listEl.innerHTML = visible.slice(0, 200).map(l => `
-    <li data-id="${l.id}" tabindex="0">
+    <li data-id="${esc(l.id)}" tabindex="0">
       <span class="badge ${l.type}">${l.type}</span>
       <b>${esc(l.title)}</b> · ${l.area} m²
-      <div class="addr">${esc(l.street)}, ${esc(l.city)}</div>
+      <div class="addr">${addr(l)}${l.agency ? ` · ${esc(l.agency)}` : ''}</div>
       <div class="price">${fmt(l.price)}${l.deal === 'prenajom' ? ' / mes.' : ` <small>${fmt(Math.round(l.price / l.area))}/m²</small>`}</div>
     </li>`).join('') + (visible.length > 200 ? '<li class="more">…priblížte mapu pre ďalšie ponuky</li>' : '');
   saveHash();
@@ -110,7 +115,7 @@ function saveHash() {
 }
 
 function openListing(id) {
-  const m = markers.get(+id);
+  const m = markers.get(id);
   cluster.zoomToShowLayer(m, () => m.openPopup());
   document.body.classList.remove('show-list');
   toggle.textContent = 'Zoznam';
@@ -132,7 +137,7 @@ fetch('data/listings.json').then(r => r.json()).then(data => {
   all = data;
   for (const l of all) {
     const icon = L.divIcon({ className: `pin ${l.type}`, html: shortPrice(l), iconSize: null });
-    markers.set(l.id, L.marker([l.lat, l.lon], { icon, title: l.title }).bindPopup(popup(l)));
+    markers.set(String(l.id), L.marker([l.lat, l.lon], { icon, title: l.title }).bindPopup(popup(l)));
   }
   applyFilters();
   setMode(mode);

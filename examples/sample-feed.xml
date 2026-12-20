@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ukážka feedu realitnej kancelárie v inom formáte, než používa aplikácia; prevod zabezpečí mapovanie v feeds.example.json -->
+<export>
+  <property id="A-101">
+    <name>Slnečný 2-izbový byt s balkónom</name>
+    <offer>sale</offer><kind>flat</kind>
+    <rooms>2</rooms><usable_area>54,5</usable_area><price currency="EUR">189 000</price>
+    <address><city>Bratislava</city><street>Šancová 12</street></address>
+    <gps><lat>48.1556</lat><lng>17.1163</lng></gps>
+    <link>https://www.example-rk.sk/ponuka/A-101</link>
+    <photo>https://www.example-rk.sk/foto/A-101.jpg</photo>
+  </property>
+  <property id="A-102">
+    <offer>rent</offer><kind>house</kind>
+    <rooms>4</rooms><usable_area>140</usable_area><price>1450</price>
+    <address><city>Senec</city><street>Lichnerova 5</street></address>
+    <gps><lat>48.2190</lat><lng>17.4010</lng></gps>
+    <link>javascript:alert(1)</link>
+  </property>
+  <property id="A-103">
+    <name>Ponuka bez GPS</name>
+    <offer>sale</offer><kind>flat</kind><rooms>3</rooms><usable_area>70</usable_area><price>210000</price>
+    <address><city>Trnava</city></address>
+  </property>
+  <property id="A-104">
+    <offer>auction</offer><kind>flat</kind><usable_area>60</usable_area><price>1</price>
+    <gps><lat>48.37</lat><lng>17.58</lng></gps>
+  </property>
+</export>

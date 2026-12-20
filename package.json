@@ -1,0 +1,19 @@
+{
+  "name": "mapa-nehnutelnosti",
+  "scripts": {
+    "import": "node scripts/import-feeds.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VratislavR/mapa-nehnutelnosti.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VratislavR/mapa-nehnutelnosti/issues"
+  },
+  "homepage": "https://github.com/VratislavR/mapa-nehnutelnosti#readme",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "private": true
+}

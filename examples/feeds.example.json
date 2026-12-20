@@ -1,0 +1,18 @@
+{
+  "feeds": [
+    {
+      "name": "Ukážková RK",
+      "url": "examples/sample-feed.xml",
+      "items": "export.property",
+      "fields": {
+        "id": "@_id", "title": "name", "deal": "offer", "type": "kind", "area": "usable_area",
+        "city": "address.city", "street": "address.street", "lat": "gps.lat", "lon": "gps.lng",
+        "url": "link", "image": "photo"
+      },
+      "values": {
+        "deal": { "sale": "predaj", "rent": "prenajom" },
+        "type": { "flat": "byt", "house": "dom", "land": "pozemok" }
+      }
+    }
+  ]
+}

@@ -107,7 +107,29 @@ function setMode(m) {
   renderStats(); saveHash();
 }
 
+// Links to the same search on other portals. Only realitymap.sk has a known URL format for map position;
+// its deal_type=predaj and property_type=house come from a real URL, other values are not verified so they are left out.
+const PORTALS = [
+  ['nehnutelnosti.sk', 'https://www.nehnutelnosti.sk/'],
+  ['topreality.sk', 'https://www.topreality.sk/mapa-nehnutelnosti.html'],
+  ['overnehnutelnost.sk', 'https://www.overnehnutelnost.sk/mapa-nehnutelnosti-bratislava.html'],
+  ['babyty.sk', 'https://www.babyty.sk/'],
+  ['nomerio.com', 'https://nomerio.com/sk'],
+  ['realstats.sk', 'https://realstats.sk/mapa'],
+  ['realityradar.eu', 'https://realityradar.eu/cenova-mapa-slovenska'],
+];
+function renderPortals() {
+  const c = map.getCenter(), f = form.elements;
+  const rm = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), zoom: map.getZoom() });
+  if (f.deal.value === 'predaj') rm.set('deal_type', 'predaj');
+  if (f.type.value === 'dom') rm.set('property_type', 'house');
+  const links = [['realitymap.sk (tento výrez)', 'https://realitymap.sk/map?' + rm], ...PORTALS];
+  document.getElementById('portals').innerHTML = '<b>Hľadať aj na:</b> ' +
+    links.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join(' · ');
+}
+
 function saveHash() {
+  renderPortals();
   const c = map.getCenter();
   const p = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), zoom: map.getZoom(), sort: sortEl.value, mode });
   for (const [k, v] of new FormData(form)) if (v) p.set(k, v);

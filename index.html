@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa nehnuteľností</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🏠 Mapa nehnuteľností</h1>
+  <form id="filters" aria-label="Filtre">
+    <select name="deal" aria-label="Typ ponuky">
+      <option value="predaj">Predaj</option>
+      <option value="prenajom">Prenájom</option>
+    </select>
+    <select name="type" aria-label="Typ nehnuteľnosti">
+      <option value="">Všetko</option>
+      <option value="byt">Byty</option>
+      <option value="dom">Domy</option>
+      <option value="pozemok">Pozemky</option>
+    </select>
+    <select name="rooms" aria-label="Počet izieb">
+      <option value="">Izby: všetky</option>
+      <option value="1">1 izba</option>
+      <option value="2">2 izby</option>
+      <option value="3">3 izby</option>
+      <option value="4">4+ izby</option>
+    </select>
+    <input name="pmin" type="number" min="0" placeholder="Cena od €" aria-label="Cena od">
+    <input name="pmax" type="number" min="0" placeholder="Cena do €" aria-label="Cena do">
+    <input name="amin" type="number" min="0" placeholder="Plocha od m²" aria-label="Plocha od">
+    <input name="amax" type="number" min="0" placeholder="Plocha do m²" aria-label="Plocha do">
+    <input name="q" type="search" placeholder="Mesto / ulica" aria-label="Hľadať mesto alebo ulicu">
+    <button type="reset">Zrušiť</button>
+  </form>
+</header>
+<main>
+  <aside id="side">
+    <div id="stats"></div>
+    <label class="sort">Zoradiť:
+      <select id="sort">
+        <option value="price">Cena ↑</option>
+        <option value="-price">Cena ↓</option>
+        <option value="ppm">Cena/m² ↑</option>
+        <option value="-area">Plocha ↓</option>
+      </select>
+    </label>
+    <ul id="list"></ul>
+  </aside>
+  <div id="map"></div>
+  <div id="mode" role="group" aria-label="Režim mapy">
+    <button type="button" data-mode="pins" aria-pressed="true">Ponuky</button>
+    <button type="button" data-mode="stats" aria-pressed="false">Cenová mapa €/m²</button>
+  </div>
+  <button id="toggle" type="button">Zoznam</button>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

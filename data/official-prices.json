@@ -1,18 +1,29 @@
 {
   "nbs": {
-    "label": "NBS – ponukové ceny bývania po okresoch",
-    "source": "Národná banka Slovenska (dáta United Classifieds)",
-    "source_url": "https://nbs.sk/",
-    "level": "okresy",
-    "period": "",
-    "values": {}
-  },
-  "susr": {
-    "label": "ŠÚ SR – predajné ceny bývania po krajoch",
-    "source": "Štatistický úrad SR (kataster)",
-    "source_url": "https://slovak.statistics.sk/",
+    "label": "NBS – priemerné ponukové ceny bývania po krajoch",
+    "source": "Národná banka Slovenska",
+    "source_url": "https://nbs.sk/statisticke-udaje/vybrane-makroekonomicke-ukazovatele/ceny-nehnutelnosti-na-byvanie/ceny-nehnutelnosti-na-byvanie-podla-krajov/",
     "level": "kraje",
-    "period": "",
-    "values": {}
+    "period": "3. štvrťrok 2026",
+    "values": {
+      "Bratislavský": 3987.19467342914,
+      "Trnavský": 2155.48004984643,
+      "Nitriansky": 1695.99633844612,
+      "Trenčiansky": 1925.40989613276,
+      "Žilinský": 2342.21201209162,
+      "Banskobystrický": 2013.18572940467,
+      "Košický": 2788.71977068135,
+      "Prešovský": 2313.63731646359
+    },
+    "change": {
+      "Bratislavský": 0.09908773073596722,
+      "Trnavský": 0.10901729608268917,
+      "Nitriansky": 0.11438900866834256,
+      "Trenčiansky": 0.10438661718347975,
+      "Žilinský": 0.1445094149286945,
+      "Banskobystrický": 0.17863655465355577,
+      "Košický": 0.15684173808792612,
+      "Prešovský": 0.06159910469256746
+    }
   }
 }

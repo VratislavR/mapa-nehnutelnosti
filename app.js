@@ -94,14 +94,20 @@ async function renderOfficial() {
   officialLayer.clearLayers();
   L.geoJSON(geo[level], {
     style: f => ({ color: '#fff', weight: 1, fillColor: values[f.properties.name] ? color(values[f.properties.name]) : '#cbd5e1', fillOpacity: 0.7 }),
-    onEachFeature: (f, layer) => layer.bindTooltip(`<b>${esc(f.properties.name)}</b><br>${values[f.properties.name] ? fmt(values[f.properties.name]) + '/m²' : 'bez údajov'}`, { sticky: true }),
+    onEachFeature: (f, layer) => {
+      const v = values[f.properties.name], ch = ds.change?.[f.properties.name];
+      layer.bindTooltip(v ? Math.round(v).toLocaleString('sk-SK') : '', { direction: 'center', permanent: !!v, className: 'cell-label' });
+      layer.bindPopup(`<b>${esc(f.properties.name)} kraj</b><br>${v ? fmt(Math.round(v)) + '/m²' : 'bez údajov'}` +
+        (ch != null ? `<br>${ch >= 0 ? '+' : ''}${(ch * 100).toLocaleString('sk-SK', { maximumFractionDigits: 1 })} % medziročne` : ''));
+    },
   }).addTo(officialLayer);
   const el = legend.getContainer();
-  el.innerHTML = `<select id="src" aria-label="Zdroj oficiálnych cien">${Object.entries(official).map(([k, d]) =>
-      `<option value="${k}"${k === officialSrc ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select><br>
+  const many = Object.keys(official).length > 1;
+  el.innerHTML = (many ? `<select id="src" aria-label="Zdroj oficiálnych cien">${Object.entries(official).map(([k, d]) =>
+      `<option value="${k}"${k === officialSrc ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select>` : `<b>${esc(ds.label)}</b>`) + `<br>
     ${Object.keys(values).length ? `<b>${esc(ds.period)}</b><br>${legendScale(q)}` : '<i class="none"></i>Dáta zatiaľ nie sú stiahnuté'}
     <br><small>Zdroj: <a href="${esc(ds.source_url)}" target="_blank" rel="noopener">${esc(ds.source)}</a> · hranice © ÚGKK SR, CC BY 4.0</small>`;
-  el.querySelector('#src').onchange = e => { officialSrc = e.target.value; renderOfficial(); saveHash(); };
+  if (many) el.querySelector('#src').onchange = e => { officialSrc = e.target.value; renderOfficial(); saveHash(); };
   L.DomEvent.disableClickPropagation(el);
 }
 

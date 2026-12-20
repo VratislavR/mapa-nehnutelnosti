@@ -18,7 +18,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 const cluster = L.markerClusterGroup({ maxClusterRadius: 50 }).addTo(map);
 
 let all = [], filtered = [];
-let mode = hash.get('mode') || 'pins';
+let mode = ['pins', 'stats', 'official'].includes(hash.get('mode')) ? hash.get('mode') : 'pins';
 const statsLayer = L.layerGroup();
 // 7 colour steps from cheap (green) to expensive (red), as relative quantiles of the visible cells
 const COLORS = ['#1a9850', '#91cf60', '#d9ef8b', '#fee08b', '#fc8d59', '#e34a33', '#b30000'];
@@ -72,6 +72,39 @@ function renderList() {
   saveHash();
 }
 
+// Quantile colour scale over a list of values: q(i) = lower bound of colour step i.
+function scale(values) {
+  const v = [...values].sort((a, b) => a - b);
+  const q = i => v[Math.floor(i * (v.length - 1) / COLORS.length)] ?? 0;
+  return { q, color: x => COLORS[Math.max(0, COLORS.findLastIndex((_, i) => x >= q(i)))] };
+}
+const legendScale = q => COLORS.map((c, i) => `<i style="background:${c}"></i>od ${fmt(Math.round(q(i)))}`).join('<br>');
+
+// Official prices: NBS (asking, by okres) or ŠÚ SR (transactions, by kraj), from data/official-prices.json.
+const officialLayer = L.layerGroup();
+let officialSrc = hash.get('src') || 'nbs', official, geo = {};
+async function renderOfficial() {
+  if (mode !== 'official') return officialLayer.clearLayers();
+  official ??= await fetch('data/official-prices.json').then(r => r.json());
+  if (!official[officialSrc]) officialSrc = 'nbs';
+  const ds = official[officialSrc], level = ds.level;
+  geo[level] ??= await fetch(`data/${level}.geojson`).then(r => r.json());
+  if (mode !== 'official') return;
+  const values = ds.values || {}, { q, color } = scale(Object.values(values));
+  officialLayer.clearLayers();
+  L.geoJSON(geo[level], {
+    style: f => ({ color: '#fff', weight: 1, fillColor: values[f.properties.name] ? color(values[f.properties.name]) : '#cbd5e1', fillOpacity: 0.7 }),
+    onEachFeature: (f, layer) => layer.bindTooltip(`<b>${esc(f.properties.name)}</b><br>${values[f.properties.name] ? fmt(values[f.properties.name]) + '/m²' : 'bez údajov'}`, { sticky: true }),
+  }).addTo(officialLayer);
+  const el = legend.getContainer();
+  el.innerHTML = `<select id="src" aria-label="Zdroj oficiálnych cien">${Object.entries(official).map(([k, d]) =>
+      `<option value="${k}"${k === officialSrc ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select><br>
+    ${Object.keys(values).length ? `<b>${esc(ds.period)}</b><br>${legendScale(q)}` : '<i class="none"></i>Dáta zatiaľ nie sú stiahnuté'}
+    <br><small>Zdroj: <a href="${esc(ds.source_url)}" target="_blank" rel="noopener">${esc(ds.source)}</a> · hranice © ÚGKK SR, CC BY 4.0</small>`;
+  el.querySelector('#src').onchange = e => { officialSrc = e.target.value; renderOfficial(); saveHash(); };
+  L.DomEvent.disableClickPropagation(el);
+}
+
 // Price map: average €/m² in a grid whose cell size follows the zoom level.
 function renderStats() {
   statsLayer.clearLayers();
@@ -84,9 +117,7 @@ function renderStats() {
     const c = cells.get(k) || cells.set(k, { sum: 0, n: 0 }).get(k);
     c.sum += l.price / l.area; c.n++;
   }
-  const avgs = [...cells.values()].map(c => c.sum / c.n).sort((a, b) => a - b);
-  const q = i => avgs[Math.floor(i * (avgs.length - 1) / COLORS.length)] ?? 0;
-  const color = v => COLORS[Math.max(0, COLORS.findLastIndex((_, i) => v >= q(i)))];
+  const { q, color } = scale([...cells.values()].map(c => c.sum / c.n));
   for (const [k, c] of cells) {
     const [y, x] = k.split(',').map(Number), avg = c.sum / c.n;
     const bounds = [[y * size, x * size * 1.5], [(y + 1) * size, (x + 1) * size * 1.5]];
@@ -96,15 +127,17 @@ function renderStats() {
       .addTo(statsLayer);
   }
   const el = legend.getContainer();
-  if (el) el.innerHTML = '<b>Priemer €/m²</b>' + (type === 'pozemok' ? '' : ' <small>(bez pozemkov)</small>') + '<br>' + COLORS.map((c, i) => `<i style="background:${c}"></i>od ${fmt(Math.round(q(i)))}`).join('<br>');
+  if (el) el.innerHTML = '<b>Priemer €/m²</b>' + (type === 'pozemok' ? '' : ' <small>(bez pozemkov)</small>') + '<br>' + legendScale(q);
 }
 
 function setMode(m) {
   mode = m;
   for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.mode === m);
-  if (m === 'stats') { map.removeLayer(cluster); statsLayer.addTo(map); legend.addTo(map); }
-  else { map.removeLayer(statsLayer); legend.remove(); cluster.addTo(map); }
-  renderStats(); saveHash();
+  for (const layer of [cluster, statsLayer, officialLayer]) map.removeLayer(layer);
+  legend.remove();
+  ({ pins: cluster, stats: statsLayer, official: officialLayer })[m].addTo(map);
+  if (m !== 'pins') legend.addTo(map);
+  renderStats(); renderOfficial(); saveHash();
 }
 
 // Links to the same search on other portals. Only realitymap.sk has a known URL format for map position;
@@ -132,6 +165,7 @@ function saveHash() {
   renderPortals();
   const c = map.getCenter();
   const p = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), zoom: map.getZoom(), sort: sortEl.value, mode });
+  if (mode === 'official') p.set('src', officialSrc);
   for (const [k, v] of new FormData(form)) if (v) p.set(k, v);
   history.replaceState(null, '', '#' + p);
 }

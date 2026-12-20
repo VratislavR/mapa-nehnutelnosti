@@ -1,0 +1,18 @@
+{
+  "nbs": {
+    "label": "NBS – ponukové ceny bývania po okresoch",
+    "source": "Národná banka Slovenska (dáta United Classifieds)",
+    "source_url": "https://nbs.sk/",
+    "level": "okresy",
+    "period": "",
+    "values": {}
+  },
+  "susr": {
+    "label": "ŠÚ SR – predajné ceny bývania po krajoch",
+    "source": "Štatistický úrad SR (kataster)",
+    "source_url": "https://slovak.statistics.sk/",
+    "level": "kraje",
+    "period": "",
+    "values": {}
+  }
+}
